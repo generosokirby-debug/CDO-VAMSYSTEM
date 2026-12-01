@@ -14,7 +14,7 @@
             --ink: #17212b;
             --muted: #66717d;
             --line: #dde3e8;
-            --canvas: #edf1f3;
+            --canvas: #fff8ed;
         }
 
         * {
@@ -30,8 +30,9 @@
             padding: 28px;
             color: var(--ink);
             background:
-                radial-gradient(circle at 12% 18%, rgb(255 255 255 / 90%) 0 5%, transparent 30%),
-                linear-gradient(135deg, #f5f7f8 0%, var(--canvas) 100%);
+                radial-gradient(ellipse at 12% 18%, rgb(255 190 35 / 18%), transparent 36%),
+                radial-gradient(ellipse at 90% 86%, rgb(225 29 72 / 8%), transparent 32%),
+                linear-gradient(135deg, #fffaf0 0%, var(--canvas) 100%);
             font-family: Inter, "Segoe UI", Arial, sans-serif;
         }
 

@@ -111,7 +111,7 @@
                     <polyline
                         points="@foreach ($scanChartData as $index => $day){{ 20 + $index * 40 }},{{ 120 - (int) round($day['successful'] / $scanMaximum * 100) }} @endforeach"
                         fill="none"
-                        stroke="#3b82f6"
+                        stroke="#d99100"
                         stroke-width="3"
                         stroke-linecap="round"
                         stroke-linejoin="round"
@@ -132,7 +132,7 @@
                         style="animation-delay: 150ms"
                     />
                     @foreach ($scanChartData as $index => $day)
-                        <circle cx="{{ 20 + $index * 40 }}" cy="{{ 120 - (int) round($day['successful'] / $scanMaximum * 100) }}" r="3" fill="#3b82f6" />
+                        <circle cx="{{ 20 + $index * 40 }}" cy="{{ 120 - (int) round($day['successful'] / $scanMaximum * 100) }}" r="3" fill="#d99100" />
                         <circle cx="{{ 20 + $index * 40 }}" cy="{{ 120 - (int) round($day['denied'] / $scanMaximum * 100) }}" r="3" fill="#ef4444" />
                     @endforeach
                 </svg>
@@ -182,7 +182,7 @@
                         class="size-full rounded-full"
                         role="img"
                         aria-label="Donut chart: {{ number_format($donutSuccessfulValue) }} successful scans and {{ number_format($donutDeniedValue) }} denied scans{{ $hasTodayScanData ? '' : ', sample data' }}"
-                        style="background: conic-gradient(#3b82f6 0% {{ $scanSuccessPercent }}%, #ef4444 {{ $scanSuccessPercent }}% 100%)"
+                        style="background: conic-gradient(#f2b84b 0% {{ $scanSuccessPercent }}%, #ef4444 {{ $scanSuccessPercent }}% 100%)"
                     ></div>
                     <div class="absolute inset-5 flex flex-col items-center justify-center rounded-full bg-white">
                         <span class="text-2xl font-bold text-slate-900">{{ number_format($scanTodayTotal) }}</span>

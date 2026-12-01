@@ -23,7 +23,7 @@ Route::post('/login', function (Request $request) {
     if (Auth::attempt([...$credentials, 'status' => 'Active'], $request->boolean('remember'))) {
         $request->session()->regenerate();
 
-        return redirect()->intended(route('dashboard'));
+        return redirect()->intended(route('profile.show'));
     }
 
     return back()->withErrors([
@@ -63,7 +63,7 @@ Route::middleware(['auth', 'can:admin-panel', "can:module-access,'settings'"])->
     Route::post('/settings/permissions', [AdminPageController::class, 'updateRolePermissions'])->name('settings.permissions.update');
 });
 
-Route::middleware(['auth', 'can:admin-panel'])->group(function (): void {
+Route::middleware('auth')->group(function (): void {
     Route::get('/profile', [AdminPageController::class, 'profile'])->name('profile.show');
     Route::patch('/profile', [AdminPageController::class, 'updateProfile'])->name('profile.update');
     Route::put('/profile/password', [AdminPageController::class, 'updatePassword'])->name('profile.password');

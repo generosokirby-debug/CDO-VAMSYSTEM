@@ -7,8 +7,11 @@ use App\Models\GateScan;
 use App\Models\User;
 use App\Models\Vehicle;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 class AdminModulesTest extends TestCase
@@ -38,6 +41,147 @@ class AdminModulesTest extends TestCase
         ] as $routeName) {
             $this->get(route($routeName))->assertOk();
         }
+    }
+
+    public function test_admin_login_redirects_to_the_profile(): void
+    {
+        $user = User::factory()->create([
+            'email' => 'admin@example.test',
+            'password' => 'temporary-test-password',
+        ]);
+
+        $this->post('/login', [
+            'email' => 'admin@example.test',
+            'password' => 'temporary-test-password',
+        ])
+            ->assertRedirect(route('profile.show'));
+
+        $this->assertAuthenticatedAs($user);
+    }
+
+    public function test_profile_renders_when_permission_tables_are_missing(): void
+    {
+        $this->actingAs(User::factory()->create(['role' => 'Admin']));
+        Schema::dropIfExists('user_permission_overrides');
+        Schema::dropIfExists('role_permissions');
+
+        $this->get(route('profile.show'))
+            ->assertOk()
+            ->assertSee('My Profile');
+    }
+
+    public function test_admin_layout_renders_collapsible_sidebar_and_centered_alerts(): void
+    {
+        $this->actingAs(User::factory()->create(['role' => 'Admin']));
+
+        $response = $this->get(route('dashboard'));
+
+        $response
+            ->assertOk()
+            ->assertSee('Registered Vehicles')
+            ->assertDontSee('Vehicles &amp; QR Passes')
+            ->assertSee('id="sidebar-toggle"', false)
+            ->assertSee('id="sidebar-logo-toggle"', false)
+            ->assertSee('id="sidebar-mobile-toggle"', false)
+            ->assertSee('cdo-logo.png')
+            ->assertSee('sidebar-profile-card', false)
+            ->assertSee('href="'.route('profile.show').'"', false)
+            ->assertSee('sidebar-profile-details', false)
+            ->assertDontSee('profile-menu')
+            ->assertSee('Log out')
+            ->assertSee('h-10 w-10', false)
+            ->assertSee('sidebar-bottom-links', false)
+            ->assertSee('gap-3', false)
+            ->assertDontSee('Main Menu')
+            ->assertDontSee('Administration')
+            ->assertDontSee('sidebar-divider')
+            ->assertSee('fixed left-1/2 top-1/2 m-0', false)
+            ->assertSee('fixed left-1/2 top-5', false);
+
+        $this->assertSame(1, substr_count($response->getContent(), 'action="'.route('logout').'"'));
+        $this->assertGreaterThan(
+            strpos($response->getContent(), 'sidebar-bottom-links'),
+            strpos($response->getContent(), 'sidebar-profile-card'),
+        );
+    }
+
+    public function test_settings_page_renders_light_and_dark_appearance_choices(): void
+    {
+        $this->actingAs(User::factory()->create(['role' => 'Admin']));
+
+        $this->get(route('settings.index'))
+            ->assertOk()
+            ->assertSee('Appearance')
+            ->assertSee('value="light" data-theme-choice', false)
+            ->assertSee('value="dark" data-theme-choice', false)
+            ->assertSee('saved on this browser');
+    }
+
+    public function test_employee_accounts_can_upload_and_view_their_profile_photo(): void
+    {
+        Storage::fake('public');
+        $employee = User::factory()->create(['role' => 'Employee']);
+        $this->actingAs($employee);
+
+        $this->get(route('profile.show'))
+            ->assertOk()
+            ->assertSee('Profile photo')
+            ->assertSee('name="first_name"', false)
+            ->assertSee('name="middle_name"', false)
+            ->assertSee('name="last_name"', false)
+            ->assertSee('name="profile_photo"', false);
+
+        $this->patch(route('profile.update'), [
+            'first_name' => 'Ada',
+            'middle_name' => 'M',
+            'last_name' => 'Lovelace',
+            'email' => $employee->email,
+            'profile_photo' => UploadedFile::fake()->image('employee-photo.png'),
+        ])->assertRedirect()->assertSessionHas('status', 'Profile updated.');
+
+        $employee->refresh();
+        $this->assertSame('Ada M Lovelace', $employee->name);
+        $this->assertSame('Ada', $employee->first_name);
+        $this->assertSame('M', $employee->middle_name);
+        $this->assertSame('Lovelace', $employee->last_name);
+        $this->assertNotNull($employee->profile_photo_path);
+        Storage::disk('public')->assertExists($employee->profile_photo_path);
+
+        $this->get(route('profile.show'))
+            ->assertOk()
+            ->assertSee(Storage::disk('public')->url($employee->profile_photo_path));
+    }
+
+    public function test_users_cannot_upload_non_image_profile_photos(): void
+    {
+        Storage::fake('public');
+        $employee = User::factory()->create(['role' => 'Employee']);
+        $this->actingAs($employee);
+
+        $this->patch(route('profile.update'), [
+            'first_name' => 'Ada',
+            'last_name' => 'Lovelace',
+            'email' => $employee->email,
+            'profile_photo' => UploadedFile::fake()->create('employee-photo.txt', 10, 'text/plain'),
+        ])->assertSessionHasErrors('profile_photo');
+
+        $this->assertDatabaseHas('users', [
+            'id' => $employee->id,
+            'profile_photo_path' => null,
+        ]);
+        $this->assertSame([], Storage::disk('public')->allFiles('profile-photos'));
+    }
+
+    public function test_profile_requires_first_and_last_names(): void
+    {
+        $employee = User::factory()->create(['role' => 'Employee']);
+        $this->actingAs($employee);
+
+        $this->patch(route('profile.update'), [
+            'email' => $employee->email,
+        ])->assertSessionHasErrors(['first_name', 'last_name']);
+
+        $this->assertSame($employee->name, $employee->fresh()->name);
     }
 
     public function test_guard_can_open_the_scanner_but_not_admin_dashboard_or_employee_vehicles(): void

@@ -15,18 +15,53 @@
                 <div><dt class="text-xs font-bold uppercase text-slate-400">Role</dt><dd class="mt-1 font-semibold text-slate-800">{{ $user->role }}</dd></div>
                 <div><dt class="text-xs font-bold uppercase text-slate-400">Account Status</dt><dd class="mt-1 font-semibold text-slate-800">{{ $user->status }}</dd></div>
             </dl>
-            <form method="POST" action="{{ route('profile.update') }}" data-alert-action="update" class="mt-5 space-y-4">
+            <form method="POST" action="{{ route('profile.update') }}" enctype="multipart/form-data" data-alert-action="update" class="mt-5 space-y-4">
                 @csrf
                 @method('PATCH')
-                <div>
-                    <label for="profile-name" class="mb-1.5 block text-sm font-semibold text-slate-700">Name</label>
-                    <input id="profile-name" name="name" value="{{ old('name', $user->name) }}" required class="h-11 w-full rounded-lg border border-slate-300 px-3 text-sm">
+                <div class="flex items-center gap-4 rounded-xl border border-slate-200 bg-slate-50 p-4">
+                    @if ($user->profile_photo_path)
+                        <img src="{{ Storage::disk('public')->url($user->profile_photo_path) }}" alt="{{ $user->name }} profile photo" class="h-16 w-16 shrink-0 rounded-full object-cover ring-2 ring-white shadow-sm">
+                    @else
+                        <span class="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-blue-100 text-xl font-bold text-blue-700 ring-2 ring-white shadow-sm">
+                            {{ strtoupper(substr($user->name, 0, 1)) }}
+                        </span>
+                    @endif
+                    <div class="min-w-0 flex-1">
+                        <label for="profile-photo" class="block text-sm font-semibold text-slate-800">Profile photo</label>
+                        <p class="mt-1 text-xs text-slate-500">JPG, PNG, or WebP. Maximum file size: 2 MB.</p>
+                        <input id="profile-photo" name="profile_photo" type="file" accept="image/jpeg,image/png,image/webp" class="mt-2 block w-full text-xs text-slate-600 file:mr-3 file:rounded-lg file:border-0 file:bg-white file:px-3 file:py-2 file:text-xs file:font-semibold file:text-slate-700 file:shadow-sm hover:file:bg-slate-100">
+                        @error('profile_photo')
+                            <p class="mt-1 text-xs font-medium text-rose-600">{{ $message }}</p>
+                        @enderror
+                    </div>
+                </div>
+                <div class="grid gap-4 sm:grid-cols-2">
+                    <div>
+                        <label for="profile-first-name" class="mb-1.5 block text-sm font-semibold text-slate-700">First name</label>
+                        <input id="profile-first-name" name="first_name" value="{{ old('first_name', $user->first_name) }}" maxlength="80" required class="h-11 w-full rounded-lg border border-slate-300 px-3 text-sm">
+                        @error('first_name')<p class="mt-1 text-sm text-rose-600" role="alert">{{ $message }}</p>@enderror
+                    </div>
+                    <div>
+                        <label for="profile-middle-name" class="mb-1.5 block text-sm font-semibold text-slate-700">Middle name</label>
+                        <input id="profile-middle-name" name="middle_name" value="{{ old('middle_name', $user->middle_name) }}" maxlength="80" class="h-11 w-full rounded-lg border border-slate-300 px-3 text-sm">
+                        @error('middle_name')<p class="mt-1 text-sm text-rose-600" role="alert">{{ $message }}</p>@enderror
+                    </div>
+                    <div class="sm:col-span-2">
+                        <label for="profile-last-name" class="mb-1.5 block text-sm font-semibold text-slate-700">Last name</label>
+                        <input id="profile-last-name" name="last_name" value="{{ old('last_name', $user->last_name) }}" maxlength="80" required class="h-11 w-full rounded-lg border border-slate-300 px-3 text-sm">
+                        @error('last_name')<p class="mt-1 text-sm text-rose-600" role="alert">{{ $message }}</p>@enderror
+                    </div>
                 </div>
                 <div>
                     <label for="profile-email" class="mb-1.5 block text-sm font-semibold text-slate-700">Email</label>
                     <input id="profile-email" name="email" type="email" value="{{ old('email', $user->email) }}" required class="h-11 w-full rounded-lg border border-slate-300 px-3 text-sm">
                 </div>
-                <button class="h-10 rounded-lg bg-blue-700 px-4 text-sm font-semibold text-white hover:bg-blue-800">Save Profile</button>
+                <button type="submit" class="inline-flex h-10 items-center justify-center gap-2 rounded-lg bg-[#172b3a] px-4 text-sm font-semibold text-white shadow-sm transition hover:bg-[#10212d] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#172b3a]">
+                    <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M5 12.5 9.5 17 19 7"/>
+                    </svg>
+                    Save changes
+                </button>
             </form>
         </section>
 

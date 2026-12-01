@@ -12,6 +12,468 @@
     --animate-chart-enter: chart-enter 650ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
+:root {
+    color-scheme: light;
+    --cdo-navy: #172b3a;
+    --cdo-navy-deep: #10212d;
+    --cdo-gold: #f2b84b;
+    --cdo-gold-deep: #a45b08;
+    --cdo-canvas: #fffaf0;
+    --cdo-surface: #fffefa;
+    --cdo-line: #eadfc9;
+    --cdo-rail-light: #fffefa;
+}
+
+body {
+    background-color: var(--cdo-canvas);
+    background-image:
+        radial-gradient(ellipse 42rem 32rem at 12% 8%, rgb(255 190 35 / 16%), transparent 72%),
+        radial-gradient(ellipse 38rem 30rem at 94% 82%, rgb(225 29 72 / 8%), transparent 72%),
+        linear-gradient(135deg, #fffaf0 0%, #fff8ed 52%, #fff7f7 100%);
+    background-attachment: fixed;
+}
+
+#dashboard-sidebar {
+    background-color: var(--cdo-rail-light);
+    border-color: var(--cdo-line);
+    color: var(--cdo-navy);
+}
+
+#dashboard-content > header {
+    background-color: var(--cdo-rail-light);
+    border-color: var(--cdo-line);
+    color: var(--cdo-navy);
+}
+
+#dashboard-sidebar #sidebar-brand-link .text-white,
+#dashboard-sidebar .sidebar-profile-details .text-white {
+    color: var(--cdo-navy);
+}
+
+#dashboard-sidebar #sidebar-brand-link .text-slate-300,
+#dashboard-sidebar .sidebar-profile-details .text-slate-300 {
+    color: #66717d;
+}
+
+#dashboard-sidebar #sidebar-toggle {
+    border-color: var(--cdo-line);
+    background-color: #fff5df;
+    color: var(--cdo-navy);
+}
+
+#dashboard-sidebar #sidebar-toggle:hover {
+    background-color: #fff1d2;
+}
+
+#dashboard-sidebar .sidebar-profile-card {
+    border-color: var(--cdo-line);
+    background-color: #fff5df;
+}
+
+#dashboard-sidebar .sidebar-nav-link:not([class~="bg-[#f2b84b]"]) {
+    color: #475569;
+}
+
+#dashboard-sidebar .sidebar-nav-link:not([class~="bg-[#f2b84b]"]):hover {
+    background-color: #fff1d2;
+    color: var(--cdo-navy);
+}
+
+#dashboard-sidebar .sidebar-logout {
+    color: #64748b;
+}
+
+#dashboard-sidebar .sidebar-logout:hover {
+    color: #be123c;
+}
+
+#dashboard-content main [class~="bg-white"],
+#action-confirmation,
+#app-alert-toast {
+    background-color: var(--cdo-surface);
+}
+
+#dashboard-content main [class~="bg-slate-50"],
+#dashboard-content main [class~="bg-slate-50/70"],
+#dashboard-content main [class~="bg-slate-100"] {
+    background-color: #fff5df;
+}
+
+#dashboard-content main [class~="border-slate-100"],
+#dashboard-content main [class~="border-slate-200"],
+#dashboard-content main [class~="border-slate-300"] {
+    border-color: var(--cdo-line);
+}
+
+#dashboard-content main [class~="hover:bg-slate-50"]:hover,
+#dashboard-content main [class~="hover:bg-slate-100"]:hover,
+#dashboard-content main [class~="hover:bg-slate-50/70"]:hover {
+    background-color: #fff1d2;
+}
+
+#dashboard-content main [class~="bg-blue-50"],
+#dashboard-content main [class~="bg-blue-100"] {
+    background-color: #fff0c7;
+}
+
+#dashboard-content main [class~="text-blue-700"],
+#dashboard-content main [class~="text-blue-800"] {
+    color: var(--cdo-gold-deep);
+}
+
+#dashboard-content main [class~="border-blue-200"],
+#dashboard-content main [class~="focus:border-blue-500"]:focus {
+    border-color: var(--cdo-gold);
+}
+
+#dashboard-content main [class~="bg-blue-500"],
+#dashboard-content main [class~="bg-blue-600"],
+#dashboard-content main [class~="bg-blue-700"],
+#dashboard-content main [class~="bg-blue-800"],
+#dashboard-content main [class~="bg-slate-900"],
+#dashboard-content main [class~="bg-[#172b3a]"] {
+    background-color: var(--cdo-gold);
+    background-image: linear-gradient(120deg, #ffd24a, #f2a52c);
+    color: var(--cdo-navy);
+}
+
+#dashboard-content main [class~="hover:bg-blue-800"]:hover,
+#dashboard-content main [class~="hover:bg-slate-700"]:hover,
+#dashboard-content main [class~="hover:bg-[#10212d]"]:hover {
+    background-color: #e99a20;
+    background-image: linear-gradient(120deg, #f2b84b, #e99a20);
+    color: var(--cdo-navy-deep);
+}
+
+#dashboard-content main :is(input, select, textarea, button, a):focus-visible {
+    outline-color: var(--cdo-gold-deep);
+}
+
+#dashboard-content main :is(input, select, textarea):focus {
+    border-color: var(--cdo-gold);
+    box-shadow: 0 0 0 3px rgb(242 184 75 / 24%);
+}
+
+html[data-theme="dark"] {
+    color-scheme: dark;
+    --cdo-canvas: #111820;
+    --cdo-surface: #1c2732;
+    --cdo-line: #354454;
+    --cdo-rail-light: var(--cdo-navy);
+}
+
+html[data-theme="dark"] body {
+    background-color: var(--cdo-canvas);
+    background-image:
+        radial-gradient(ellipse 42rem 32rem at 12% 8%, rgb(242 184 75 / 9%), transparent 72%),
+        radial-gradient(ellipse 38rem 30rem at 94% 82%, rgb(225 29 72 / 6%), transparent 72%),
+        linear-gradient(135deg, #111820 0%, #151e28 52%, #1c2028 100%);
+    color: #e5e7eb;
+}
+
+html[data-theme="dark"] #dashboard-content > header {
+    background-color: var(--cdo-navy);
+    border-color: rgb(255 255 255 / 12%);
+    color: #f1f5f9;
+}
+
+html[data-theme="dark"] #dashboard-sidebar {
+    border-color: rgb(255 255 255 / 12%);
+    color: #f1f5f9;
+}
+
+html[data-theme="dark"] #dashboard-sidebar #sidebar-brand-link .text-white,
+html[data-theme="dark"] #dashboard-sidebar .sidebar-profile-details .text-white {
+    color: #f1f5f9;
+}
+
+html[data-theme="dark"] #dashboard-sidebar #sidebar-brand-link .text-slate-300,
+html[data-theme="dark"] #dashboard-sidebar .sidebar-profile-details .text-slate-300 {
+    color: #b7c3cf;
+}
+
+html[data-theme="dark"] #dashboard-sidebar #sidebar-toggle {
+    border-color: rgb(255 255 255 / 15%);
+    background-color: rgb(255 255 255 / 10%);
+    color: #fff;
+}
+
+html[data-theme="dark"] #dashboard-sidebar #sidebar-toggle:hover {
+    background-color: rgb(255 255 255 / 15%);
+    color: var(--cdo-gold);
+}
+
+html[data-theme="dark"] #dashboard-sidebar .sidebar-profile-card {
+    border-color: rgb(255 255 255 / 12%);
+    background-color: rgb(255 255 255 / 8%);
+}
+
+html[data-theme="dark"] #dashboard-sidebar .sidebar-nav-link:not([class~="bg-[#f2b84b]"]) {
+    color: rgb(255 255 255 / 78%);
+}
+
+html[data-theme="dark"] #dashboard-sidebar .sidebar-nav-link:not([class~="bg-[#f2b84b]"]):hover {
+    background-color: rgb(255 255 255 / 10%);
+    color: #fff;
+}
+
+html[data-theme="dark"] #dashboard-sidebar .sidebar-logout {
+    color: rgb(255 255 255 / 68%);
+}
+
+html[data-theme="dark"] #dashboard-content main [class~="bg-white"],
+html[data-theme="dark"] #action-confirmation,
+html[data-theme="dark"] #app-alert-toast {
+    background-color: var(--cdo-surface);
+}
+
+html[data-theme="dark"] #dashboard-content main [class~="bg-slate-50"],
+html[data-theme="dark"] #dashboard-content main [class~="bg-slate-50/70"],
+html[data-theme="dark"] #dashboard-content main [class~="bg-slate-100"] {
+    background-color: #273542;
+}
+
+html[data-theme="dark"] #dashboard-content main [class~="border-slate-100"],
+html[data-theme="dark"] #dashboard-content main [class~="border-slate-200"],
+html[data-theme="dark"] #dashboard-content main [class~="border-slate-300"],
+html[data-theme="dark"] #dashboard-content main [class~="divide-slate-100"] > :not(:last-child) {
+    border-color: var(--cdo-line);
+}
+
+html[data-theme="dark"] #dashboard-content main [class~="hover:bg-slate-50"]:hover,
+html[data-theme="dark"] #dashboard-content main [class~="hover:bg-slate-100"]:hover,
+html[data-theme="dark"] #dashboard-content main [class~="hover:bg-slate-50/70"]:hover {
+    background-color: #30404e;
+}
+
+html[data-theme="dark"] #dashboard-content main [class~="text-slate-900"],
+html[data-theme="dark"] #dashboard-content main [class~="text-slate-800"],
+html[data-theme="dark"] #dashboard-content main [class~="text-slate-700"] {
+    color: #f1f5f9;
+}
+
+html[data-theme="dark"] #dashboard-content main [class~="text-slate-600"],
+html[data-theme="dark"] #dashboard-content main [class~="text-slate-500"],
+html[data-theme="dark"] #dashboard-content main [class~="text-slate-400"] {
+    color: #b7c3cf;
+}
+
+html[data-theme="dark"] #dashboard-content main [class~="bg-blue-50"],
+html[data-theme="dark"] #dashboard-content main [class~="bg-blue-100"],
+html[data-theme="dark"] #dashboard-content main [class~="bg-amber-50"],
+html[data-theme="dark"] #dashboard-content main [class~="bg-amber-50/60"] {
+    background-color: #403821;
+}
+
+html[data-theme="dark"] #dashboard-content main [class~="bg-rose-50"],
+html[data-theme="dark"] #dashboard-content main [class~="bg-rose-50/50"] {
+    background-color: #40272d;
+}
+
+html[data-theme="dark"] #dashboard-content main [class~="bg-emerald-50"] {
+    background-color: #203b35;
+}
+
+html[data-theme="dark"] #dashboard-content main [class~="text-blue-700"],
+html[data-theme="dark"] #dashboard-content main [class~="text-blue-800"],
+html[data-theme="dark"] #dashboard-content main [class~="text-amber-700"],
+html[data-theme="dark"] #dashboard-content main [class~="text-amber-800"] {
+    color: #ffd166;
+}
+
+html[data-theme="dark"] #dashboard-content main [class~="text-rose-500"],
+html[data-theme="dark"] #dashboard-content main [class~="text-rose-600"],
+html[data-theme="dark"] #dashboard-content main [class~="text-rose-700"] {
+    color: #fda4af;
+}
+
+html[data-theme="dark"] #dashboard-content main [class~="border-rose-500"],
+html[data-theme="dark"] #dashboard-content main :is(input, select, textarea):invalid {
+    border-color: #fb7185;
+}
+
+html[data-theme="dark"] #dashboard-content main :is(input, select, textarea).border-rose-500:focus,
+html[data-theme="dark"] #dashboard-content main :is(input, select, textarea):invalid:focus {
+    border-color: #fb7185;
+    box-shadow: 0 0 0 3px rgb(251 113 133 / 24%);
+}
+
+html[data-theme="dark"] #dashboard-content main [class~="text-emerald-700"] {
+    color: #6ee7b7;
+}
+
+html[data-theme="dark"] #dashboard-content main [class~="text-emerald-800"] {
+    color: #a7f3d0;
+}
+
+html[data-theme="dark"] #dashboard-content main [class~="text-rose-800"] {
+    color: #fecdd3;
+}
+
+html[data-theme="dark"] #dashboard-content main :is(input, select, textarea) {
+    border-color: #465768;
+    background-color: #17212b;
+    color: #f1f5f9;
+}
+
+html[data-theme="dark"] #dashboard-content main :is(input, select, textarea)::placeholder {
+    color: #9aa8b6;
+}
+
+html[data-theme="dark"] #dashboard-content main :is(input, select, textarea):focus {
+    border-color: var(--cdo-gold);
+    box-shadow: 0 0 0 3px rgb(242 184 75 / 24%);
+}
+
+html[data-theme="dark"] #action-confirmation {
+    border-color: var(--cdo-line);
+    color: #f1f5f9;
+}
+
+html[data-theme="dark"] #action-confirmation [class~="text-slate-900"],
+html[data-theme="dark"] #action-confirmation [class~="text-slate-800"],
+html[data-theme="dark"] #action-confirmation [class~="text-slate-700"],
+html[data-theme="dark"] #action-confirmation [class~="text-slate-600"] {
+    color: #e5e7eb;
+}
+
+html[data-theme="dark"] #action-confirmation #action-confirmation-title {
+    color: #f8fafc;
+}
+
+html[data-theme="dark"] #action-confirmation [class~="bg-amber-50"] {
+    background-color: #403821;
+    color: #ffd166;
+}
+
+html[data-theme="dark"] #action-confirmation [class~="border-slate-300"] {
+    border-color: #465768;
+    background-color: #1c2732;
+    color: #e5e7eb;
+}
+
+html[data-theme="dark"] #action-confirmation [data-alert-cancel]:focus {
+    border-color: var(--cdo-gold);
+    box-shadow: 0 0 0 4px rgb(242 184 75 / 36%);
+    outline: none;
+}
+
+html[data-theme="dark"] #action-confirmation [data-alert-confirm] {
+    background-color: #0e1c27;
+    color: #fff;
+}
+
+html[data-theme="dark"] #action-confirmation [data-alert-confirm]:hover {
+    background-color: #263b4b;
+}
+
+html[data-theme="dark"] #action-confirmation [class~="hover:bg-slate-50"]:hover {
+    background-color: #30404e;
+}
+
+html[data-theme="dark"] #app-alert-toast {
+    border-color: var(--cdo-line);
+    color: #f1f5f9;
+}
+
+html[data-theme="dark"] #app-alert-toast.border-rose-200 {
+    border-color: #9f3549;
+}
+
+html[data-theme="dark"] #app-alert-toast.border-emerald-200 {
+    border-color: #28735c;
+}
+
+html[data-theme="dark"] #app-alert-toast [class~="text-slate-400"] {
+    color: #b7c3cf;
+}
+
+html[data-theme="dark"] #app-alert-toast [class~="hover:bg-slate-100"]:hover {
+    background-color: #30404e;
+    color: #f1f5f9;
+}
+
+html[data-theme="dark"] #app-alert-toast [data-alert-icon="success"] {
+    background-color: #203b35;
+    color: #6ee7b7;
+}
+
+html[data-theme="dark"] #app-alert-toast [data-alert-icon="error"] {
+    background-color: #40272d;
+    color: #fda4af;
+}
+
+html[data-theme="dark"] #app-alert-toast [data-alert-icon="success"] {
+    border: 1px solid #28735c;
+}
+
+html[data-theme="dark"] #app-alert-toast [data-alert-icon="error"] {
+    border: 1px solid #9f3549;
+}
+
+html[data-theme="dark"] #dashboard-content main label:has([data-theme-choice]:checked) {
+    background-color: #403821;
+    border-color: var(--cdo-gold);
+    color: #ffd166;
+}
+
+html[data-theme="dark"] #dashboard-content main [data-theme-choice] {
+    accent-color: var(--cdo-gold);
+}
+
+#dashboard-sidebar {
+    transition: width 200ms ease, transform 200ms ease;
+}
+
+#dashboard-sidebar.sidebar-collapsed {
+    width: 5rem;
+}
+
+#dashboard-sidebar.sidebar-collapsed .sidebar-copy,
+#dashboard-sidebar.sidebar-collapsed .sidebar-profile-details,
+#dashboard-sidebar.sidebar-collapsed .sidebar-logout {
+    display: none;
+}
+
+#dashboard-sidebar.sidebar-collapsed #sidebar-brand-link,
+#dashboard-sidebar.sidebar-collapsed #sidebar-toggle {
+    display: none;
+}
+
+#dashboard-sidebar.sidebar-collapsed #sidebar-logo-toggle {
+    display: flex;
+}
+
+#dashboard-sidebar.sidebar-collapsed .sidebar-nav-link {
+    justify-content: center;
+    padding-inline: 0.5rem;
+}
+
+#dashboard-sidebar.sidebar-collapsed .sidebar-profile-card {
+    justify-content: center;
+    padding: 0.5rem;
+}
+
+#dashboard-sidebar.sidebar-collapsed .sidebar-profile-card > a {
+    flex: none;
+}
+
+#dashboard-sidebar.sidebar-collapsed .sidebar-profile-card img,
+#dashboard-sidebar.sidebar-collapsed .sidebar-profile-card [role="img"] {
+    height: 2.5rem;
+    width: 2.5rem;
+}
+
+#dashboard-content {
+    transition: margin-left 200ms ease;
+}
+
+@media (min-width: 64rem) {
+    #dashboard-content.sidebar-content-collapsed {
+        margin-left: 5rem;
+    }
+}
+
 @keyframes chart-enter {
     from {
         opacity: 0;

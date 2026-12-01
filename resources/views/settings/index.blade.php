@@ -8,6 +8,32 @@
         <h1 class="text-3xl font-bold tracking-tight text-slate-900">Settings &amp; Permissions</h1>
         <p class="mt-2 text-sm text-slate-500">Manage user accounts and page access. Super Admin protections cannot be changed here.</p>
     </div>
+    <section class="mb-6 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm" aria-labelledby="appearance-heading">
+        <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+                <h2 id="appearance-heading" class="font-bold text-slate-900">Appearance</h2>
+                <p class="mt-1 text-sm text-slate-500">Choose light or dark mode. This preference is saved on this browser.</p>
+            </div>
+            <fieldset class="flex gap-2">
+                <legend class="sr-only">Color theme</legend>
+                <label class="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-slate-200 px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 has-[:checked]:border-[#f2b84b] has-[:checked]:bg-amber-50 has-[:checked]:text-[#172b3a]">
+                    <input type="radio" name="appearance-theme" value="light" data-theme-choice class="accent-[#172b3a]" checked>
+                    <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                        <circle cx="12" cy="12" r="4"/>
+                        <path stroke-linecap="round" d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/>
+                    </svg>
+                    Light
+                </label>
+                <label class="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-slate-200 px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 has-[:checked]:border-[#f2b84b] has-[:checked]:bg-amber-50 has-[:checked]:text-[#172b3a]">
+                    <input type="radio" name="appearance-theme" value="dark" data-theme-choice class="accent-[#172b3a]">
+                    <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M20.5 15.5A8.5 8.5 0 0 1 8.5 3.5a8.6 8.6 0 1 0 12 12Z"/>
+                    </svg>
+                    Dark
+                </label>
+            </fieldset>
+        </div>
+    </section>
     <nav class="sticky top-16 z-10 mb-6 flex gap-2 overflow-x-auto rounded-xl border border-slate-200 bg-white p-2 shadow-sm" aria-label="Settings sections">
         <a href="#user-accounts" class="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-100">User Accounts</a>
         <a href="#roles-permissions" class="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-100">Roles &amp; Permissions</a>

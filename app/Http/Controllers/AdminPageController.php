@@ -10,8 +10,10 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
+use RuntimeException;
 
 class AdminPageController extends Controller
 {
@@ -167,11 +169,41 @@ class AdminPageController extends Controller
     public function updateProfile(Request $request): RedirectResponse
     {
         $data = $request->validate([
-            'name' => ['required', 'string', 'max:255'],
+            'first_name' => ['required', 'string', 'max:80'],
+            'middle_name' => ['nullable', 'string', 'max:80'],
+            'last_name' => ['required', 'string', 'max:80'],
             'email' => ['required', 'email', 'max:255', Rule::unique('users', 'email')->ignore($request->user())],
+            'profile_photo' => ['nullable', 'image', 'mimes:jpeg,png,webp', 'max:2048'],
         ]);
 
-        $request->user()->update($data);
+        $user = $request->user();
+        $oldPhotoPath = $user->profile_photo_path;
+        $data['name'] = implode(' ', array_filter([
+            $data['first_name'],
+            $data['middle_name'] ?? null,
+            $data['last_name'],
+        ], fn (?string $namePart): bool => $namePart !== null && $namePart !== ''));
+        unset($data['profile_photo']);
+
+        if ($request->hasFile('profile_photo')) {
+            $profilePhotoPath = $request->file('profile_photo')->store('profile-photos', 'public');
+
+            if ($profilePhotoPath === false) {
+                throw new RuntimeException('Unable to store the profile photo.');
+            }
+
+            $data['profile_photo_path'] = $profilePhotoPath;
+        }
+
+        $user->update($data);
+
+        if ($oldPhotoPath !== null && isset($data['profile_photo_path'])) {
+            $publicDisk = Storage::disk('public');
+
+            if (! $publicDisk->delete($oldPhotoPath) && $publicDisk->exists($oldPhotoPath)) {
+                throw new RuntimeException('Unable to replace the previous profile photo.');
+            }
+        }
 
         return back()->with('status', 'Profile updated.');
     }
