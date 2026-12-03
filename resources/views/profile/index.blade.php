@@ -85,5 +85,25 @@
                 <button class="h-10 rounded-lg bg-slate-900 px-4 text-sm font-semibold text-white hover:bg-slate-700">Change Password</button>
             </form>
         </section>
+
+        <section class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm lg:col-span-2" aria-labelledby="recent-logins-heading">
+            <h2 id="recent-logins-heading" class="font-bold text-slate-900">Recent Logins</h2>
+            <p class="mt-1 text-sm text-slate-500">Your 10 most recent successful sign-ins.</p>
+            <ul class="mt-5 divide-y divide-slate-100">
+                @forelse ($recentLogins as $login)
+                    <li class="flex flex-col gap-2 py-4 first:pt-0 sm:flex-row sm:items-start sm:justify-between">
+                        <div class="min-w-0">
+                            <p class="text-sm font-semibold text-slate-800"><span class="font-medium text-slate-500">IP address:</span> {{ $login->ip_address ?: 'Unavailable' }}</p>
+                            <p class="mt-1 break-all text-xs text-slate-500"><span class="font-semibold">Browser:</span> {{ $login->user_agent ?: 'Information unavailable' }}</p>
+                        </div>
+                        <time class="shrink-0 text-xs text-slate-500" datetime="{{ \Illuminate\Support\Carbon::parse($login->created_at)->toIso8601String() }}">
+                            {{ \Illuminate\Support\Carbon::parse($login->created_at)->format('M j, Y g:i A') }}
+                        </time>
+                    </li>
+                @empty
+                    <li class="py-4 text-sm text-slate-500">No login activity yet. Successful sign-ins will appear here.</li>
+                @endforelse
+            </ul>
+        </section>
     </div>
 @endsection

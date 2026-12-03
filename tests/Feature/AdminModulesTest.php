@@ -54,9 +54,80 @@ class AdminModulesTest extends TestCase
             'email' => 'admin@example.test',
             'password' => 'temporary-test-password',
         ])
-            ->assertRedirect(route('profile.show'));
+            ->assertRedirect(route('profile.show'))
+            ->assertSessionHas('status', 'Login successful.');
 
         $this->assertAuthenticatedAs($user);
+
+        $this->get(route('profile.show'))
+            ->assertOk()
+            ->assertSee('Login successful.');
+    }
+
+    public function test_successful_logins_are_recorded_and_visible_only_to_the_account_owner(): void
+    {
+        $user = User::factory()->create([
+            'email' => 'admin@example.test',
+            'password' => 'temporary-test-password',
+        ]);
+        $otherUser = User::factory()->create();
+
+        $this->withServerVariables([
+            'REMOTE_ADDR' => '203.0.113.42',
+            'HTTP_USER_AGENT' => '<script>alert(1)</script>',
+        ])->post('/login', [
+            'email' => 'admin@example.test',
+            'password' => 'temporary-test-password',
+        ])->assertRedirect(route('profile.show'));
+
+        $this->assertDatabaseHas('login_activities', [
+            'user_id' => $user->id,
+            'ip_address' => '203.0.113.42',
+            'user_agent' => '<script>alert(1)</script>',
+        ]);
+
+        for ($minutesAgo = 1; $minutesAgo <= 10; $minutesAgo++) {
+            DB::table('login_activities')->insert([
+                'user_id' => $user->id,
+                'ip_address' => '203.0.113.'.$minutesAgo,
+                'user_agent' => 'Older browser '.$minutesAgo,
+                'created_at' => now()->subMinutes($minutesAgo),
+                'updated_at' => now()->subMinutes($minutesAgo),
+            ]);
+        }
+
+        DB::table('login_activities')->insert([
+            'user_id' => $otherUser->id,
+            'ip_address' => '198.51.100.55',
+            'user_agent' => 'Other browser',
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+
+        $this->get(route('profile.show'))
+            ->assertOk()
+            ->assertSee('Recent Logins')
+            ->assertSee('203.0.113.42')
+            ->assertSee('Older browser 1')
+            ->assertDontSee('Older browser 10')
+            ->assertSee('&lt;script&gt;alert(1)&lt;/script&gt;', false)
+            ->assertDontSee('<script>alert(1)</script>', false)
+            ->assertDontSee('198.51.100.55');
+    }
+
+    public function test_failed_logins_are_not_recorded(): void
+    {
+        User::factory()->create([
+            'email' => 'admin@example.test',
+            'password' => 'temporary-test-password',
+        ]);
+
+        $this->post('/login', [
+            'email' => 'admin@example.test',
+            'password' => 'incorrect-password',
+        ])->assertSessionHasErrors('email');
+
+        $this->assertDatabaseCount('login_activities', 0);
     }
 
     public function test_profile_renders_when_permission_tables_are_missing(): void

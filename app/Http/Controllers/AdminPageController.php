@@ -75,7 +75,18 @@ class AdminPageController extends Controller
 
     public function profile(Request $request): View
     {
-        return view('profile.index', ['user' => $request->user()]);
+        $user = $request->user();
+        $recentLogins = DB::table('login_activities')
+            ->where('user_id', $user->id)
+            ->latest('created_at')
+            ->latest('id')
+            ->limit(10)
+            ->get();
+
+        return view('profile.index', [
+            'user' => $user,
+            'recentLogins' => $recentLogins,
+        ]);
     }
 
     public function storeUser(Request $request): RedirectResponse

@@ -8,6 +8,7 @@ use App\Http\Controllers\LogController;
 use App\Http\Controllers\VehicleController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/login', function () {
@@ -23,7 +24,16 @@ Route::post('/login', function (Request $request) {
     if (Auth::attempt([...$credentials, 'status' => 'Active'], $request->boolean('remember'))) {
         $request->session()->regenerate();
 
-        return redirect()->intended(route('profile.show'));
+        DB::table('login_activities')->insert([
+            'user_id' => $request->user()->id,
+            'ip_address' => $request->ip(),
+            'user_agent' => $request->userAgent(),
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+
+        return redirect()->intended(route('profile.show'))
+            ->with('status', 'Login successful.');
     }
 
     return back()->withErrors([
