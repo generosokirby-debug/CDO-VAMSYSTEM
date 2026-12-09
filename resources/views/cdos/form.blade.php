@@ -55,7 +55,7 @@
 
                     <div class="sm:col-span-2">
                         <label for="phone_number" class="mb-2 block text-sm font-semibold text-slate-700">Phone number</label>
-                        <input id="phone_number" name="phone_number" type="tel" value="{{ old('phone_number', $cdoRecord->phone_number) }}" pattern="09[0-9]{9}" inputmode="numeric" title="Enter an 11-digit Philippine mobile number starting with 09." oninput="this.value = this.value.replace(/\D/g, '').slice(0, 11)" class="h-11 w-full rounded-lg border border-slate-300 px-3.5 text-sm outline-none transition placeholder:text-slate-400 focus:border-blue-500 focus:ring-4 focus:ring-blue-100 @error('phone_number') border-rose-500 @enderror" placeholder="e.g. 09171234567">
+                        <input id="phone_number" name="phone_number" type="tel" value="{{ old('phone_number', $cdoRecord->phone_number) }}" pattern="09[0-9]{9}" maxlength="11" inputmode="numeric" title="Enter an 11-digit Philippine mobile number starting with 09." oninput="this.value = this.value.replace(/\D/g, '').slice(0, 11)" class="h-11 w-full rounded-lg border border-slate-300 px-3.5 text-sm outline-none transition placeholder:text-slate-400 focus:border-blue-500 focus:ring-4 focus:ring-blue-100 @error('phone_number') border-rose-500 @enderror" placeholder="e.g. 09171234567">
                         @error('phone_number')
                             <p class="mt-1.5 text-sm text-rose-600" role="alert">{{ $message }}</p>
                         @enderror

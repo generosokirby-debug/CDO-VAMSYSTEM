@@ -46,7 +46,7 @@ class EmployeeController extends Controller
 
     public function store(Request $request): RedirectResponse
     {
-        $employee = CdoRecord::create($request->validate($this->rules()));
+        $employee = CdoRecord::create($request->validate($this->rules(), $this->messages()));
 
         return redirect()->route('employees.show', $employee)->with('status', 'Employee registered.');
     }
@@ -65,7 +65,7 @@ class EmployeeController extends Controller
 
     public function update(Request $request, CdoRecord $employee): RedirectResponse
     {
-        $employee->update($request->validate($this->rules($employee)));
+        $employee->update($request->validate($this->rules($employee), $this->messages()));
 
         return redirect()->route('employees.show', $employee)->with('status', 'Employee information updated.');
     }
@@ -81,8 +81,18 @@ class EmployeeController extends Controller
             'department' => ['required', 'string', 'max:100'],
             'position' => ['required', 'string', 'max:100'],
             'email' => ['required', 'email', 'max:255', Rule::unique('cdo_records', 'email')->ignore($employee)],
-            'phone_number' => ['nullable', 'string', 'max:30'],
+            'phone_number' => ['nullable', 'string', 'regex:/^09\d{9}$/'],
             'status' => ['required', Rule::in(['Active', 'Suspended', 'Revoked'])],
+        ];
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    private function messages(): array
+    {
+        return [
+            'phone_number.regex' => 'The phone number must be an 11-digit Philippine mobile number starting with 09.',
         ];
     }
 }

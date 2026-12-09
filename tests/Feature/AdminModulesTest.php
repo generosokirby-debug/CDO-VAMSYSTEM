@@ -307,6 +307,26 @@ class AdminModulesTest extends TestCase
         ]);
     }
 
+    public function test_employee_registration_rejects_invalid_phone_numbers(): void
+    {
+        $this->actingAs(User::factory()->create(['role' => 'Admin']));
+
+        $this->post(route('employees.store'), [
+            'employee_id' => 'EMP-301',
+            'name' => 'Jordan Sample',
+            'department' => 'Operations',
+            'position' => 'Coordinator',
+            'email' => 'jordan@gmail.com',
+            'phone_number' => '12345678901',
+            'status' => 'Active',
+        ])
+            ->assertSessionHasErrors([
+                'phone_number' => 'The phone number must be an 11-digit Philippine mobile number starting with 09.',
+            ]);
+
+        $this->assertDatabaseCount('cdo_records', 0);
+    }
+
     public function test_vehicle_registration_normalizes_plate_and_calculates_expiration(): void
     {
         $employee = CdoRecord::factory()->create([

@@ -28,7 +28,22 @@
                 ] as $field => [$label, $type])
                     <div class="{{ in_array($field, ['name', 'email']) ? 'sm:col-span-2' : '' }}">
                         <label for="{{ $field }}" class="mb-1.5 block text-sm font-semibold text-slate-700">{{ $label }}</label>
-                        <input id="{{ $field }}" name="{{ $field }}" type="{{ $type }}" value="{{ old($field, $employee->{$field}) }}" {{ $field !== 'phone_number' ? 'required' : '' }} class="h-11 w-full rounded-lg border border-slate-300 px-3 text-sm focus:border-blue-500 focus:outline-none focus:ring-4 focus:ring-blue-100 @error($field) border-rose-500 @enderror">
+                        <input
+                            id="{{ $field }}"
+                            name="{{ $field }}"
+                            type="{{ $type }}"
+                            value="{{ old($field, $employee->{$field}) }}"
+                            {{ $field !== 'phone_number' ? 'required' : '' }}
+                            @if ($field === 'phone_number')
+                                pattern="09[0-9]{9}"
+                                maxlength="11"
+                                inputmode="numeric"
+                                title="Enter an 11-digit Philippine mobile number starting with 09."
+                                oninput="this.value = this.value.replace(/\D/g, '').slice(0, 11)"
+                                placeholder="e.g. 09171234567"
+                            @endif
+                            class="h-11 w-full rounded-lg border border-slate-300 px-3 text-sm focus:border-blue-500 focus:outline-none focus:ring-4 focus:ring-blue-100 @error($field) border-rose-500 @enderror"
+                        >
                         @error($field)<p class="mt-1 text-sm text-rose-600" role="alert">{{ $message }}</p>@enderror
                     </div>
                 @endforeach
