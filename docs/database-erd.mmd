@@ -1,0 +1,97 @@
+erDiagram
+    USERS {
+        bigint id PK
+        string name
+        string first_name
+        string middle_name
+        string last_name
+        string email UK
+        string pending_email UK
+        string profile_photo_path
+        string password
+        string role
+        string status
+        bigint employee_record_id FK
+        timestamp email_verified_at
+    }
+
+    CDO_RECORDS {
+        bigint id PK
+        string employee_id UK
+        string name
+        string email UK
+        string phone_number
+        string department
+        string position
+        string status
+    }
+
+    VEHICLES {
+        bigint id PK
+        bigint employee_id FK
+        string plate_number UK
+        string make
+        string model
+        string vehicle_type
+        date registration_date
+        date expiration_date
+        string status
+        string current_pass_id UK
+    }
+
+    GATES {
+        bigint id PK
+        string name UK
+        boolean is_active
+    }
+
+    GATE_SCANS {
+        bigint id PK
+        bigint vehicle_id FK
+        bigint employee_id FK
+        bigint gate_id FK
+        bigint scanned_by FK
+        string scan_result
+        string access_status
+        string plate_number
+        timestamp created_at
+    }
+
+    ROLE_PERMISSIONS {
+        bigint id PK
+        string role
+        string module
+        boolean allowed
+    }
+
+    USER_PERMISSION_OVERRIDES {
+        bigint id PK
+        bigint user_id FK
+        string module
+        boolean allowed
+    }
+
+    SESSIONS {
+        string id PK
+        bigint user_id
+        string ip_address
+        text user_agent
+        longtext payload
+        int last_activity
+    }
+
+    PASSWORD_RESET_TOKENS {
+        string email PK
+        string token
+        timestamp created_at
+    }
+
+    CDO_RECORDS o|--o{ USERS : links_employee_profile
+    CDO_RECORDS ||--o{ VEHICLES : registers
+    VEHICLES o|--o{ GATE_SCANS : appears_in
+    CDO_RECORDS o|--o{ GATE_SCANS : belongs_to
+    GATES o|--o{ GATE_SCANS : records_at
+    USERS o|--o{ GATE_SCANS : scans
+    USERS ||--o{ USER_PERMISSION_OVERRIDES : has
+    USERS }o..o{ ROLE_PERMISSIONS : role_grants_modules
+    USERS o|..o{ SESSIONS : session_user

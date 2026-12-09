@@ -35,10 +35,52 @@
         </div>
     </section>
     <nav class="sticky top-16 z-10 mb-6 flex gap-2 overflow-x-auto rounded-xl border border-slate-200 bg-white p-2 shadow-sm" aria-label="Settings sections">
+        <a href="#gates" class="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-100">Gates</a>
         <a href="#user-accounts" class="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-100">User Accounts</a>
         <a href="#roles-permissions" class="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-100">Roles &amp; Permissions</a>
         <a href="#user-overrides" class="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-100">User Overrides</a>
     </nav>
+
+    <section id="gates" class="mb-6 scroll-mt-36 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+        <div class="border-b border-slate-100 px-5 py-4">
+            <h2 class="font-bold text-slate-900">Gate Configuration</h2>
+            <p class="mt-1 text-sm text-slate-500">Only active gates are available for scan verification.</p>
+        </div>
+        <form method="POST" action="{{ route('settings.gates.store') }}" data-alert-action="create" class="flex flex-col gap-3 border-b border-slate-100 bg-slate-50/70 p-5 sm:flex-row">
+            @csrf
+            <div class="min-w-0 flex-1">
+                <label for="new-gate-name" class="sr-only">New gate name</label>
+                <input id="new-gate-name" name="name" value="{{ old('name') }}" maxlength="80" required placeholder="Gate name" class="h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm">
+                @error('name')<p class="mt-1 text-sm text-rose-600" role="alert">{{ $message }}</p>@enderror
+            </div>
+            <input type="hidden" name="is_active" value="0">
+            <label class="inline-flex h-10 items-center gap-2 text-sm font-medium text-slate-700">
+                <input type="checkbox" name="is_active" value="1" checked class="rounded border-slate-300">
+                Active
+            </label>
+            <button class="h-10 rounded-lg bg-blue-700 px-4 text-sm font-semibold text-white hover:bg-blue-800">Add Gate</button>
+        </form>
+        <div class="divide-y divide-slate-100">
+            @forelse ($gates as $gate)
+                <form method="POST" action="{{ route('settings.gates.update', $gate) }}" data-alert-action="update" class="flex flex-col gap-3 px-5 py-4 sm:flex-row sm:items-end">
+                    @csrf
+                    @method('PATCH')
+                    <div class="min-w-0 flex-1">
+                        <label for="gate-name-{{ $gate->id }}" class="mb-1 block text-xs font-semibold text-slate-500">Gate name</label>
+                        <input id="gate-name-{{ $gate->id }}" name="name" value="{{ $gate->name }}" maxlength="80" required class="h-10 w-full rounded-lg border border-slate-200 px-3 text-sm">
+                    </div>
+                    <input type="hidden" name="is_active" value="0">
+                    <label class="inline-flex h-10 items-center gap-2 text-sm font-medium text-slate-700">
+                        <input type="checkbox" name="is_active" value="1" @checked($gate->is_active) class="rounded border-slate-300">
+                        Active
+                    </label>
+                    <button class="h-10 rounded-lg border border-slate-300 px-4 text-sm font-semibold text-slate-700 hover:bg-slate-50">Save Gate</button>
+                </form>
+            @empty
+                <p class="px-5 py-4 text-sm text-slate-500">No gates have been configured.</p>
+            @endforelse
+        </div>
+    </section>
 
     <section id="user-accounts" class="scroll-mt-36 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
         <div class="border-b border-slate-100 px-5 py-4">

@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\CdoRecord;
+use App\Models\Gate;
 use App\Models\GateScan;
 use App\Models\User;
 use App\Models\Vehicle;
@@ -115,6 +116,27 @@ class AdminModulesTest extends TestCase
             ->assertSee('value="light" data-theme-choice', false)
             ->assertSee('value="dark" data-theme-choice', false)
             ->assertSee('saved on this browser');
+    }
+
+    public function test_admin_can_create_and_deactivate_a_gate(): void
+    {
+        $this->actingAs(User::factory()->create(['role' => 'Admin']));
+
+        $this->post(route('settings.gates.store'), [
+            'name' => 'North Gate',
+            'is_active' => '1',
+        ])->assertRedirect();
+
+        $gate = Gate::where('name', 'North Gate')->firstOrFail();
+        $this->assertTrue($gate->is_active);
+
+        $this->patch(route('settings.gates.update', $gate), [
+            'name' => 'North Gate',
+            'is_active' => '0',
+        ])->assertRedirect();
+
+        $this->assertFalse($gate->fresh()->is_active);
+        $this->get(route('gate-scanner.index'))->assertOk()->assertDontSee('North Gate');
     }
 
     public function test_employee_accounts_can_upload_and_view_their_profile_photo(): void

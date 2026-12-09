@@ -13,7 +13,7 @@ use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
-#[Fillable(['name', 'first_name', 'middle_name', 'last_name', 'email', 'password', 'role', 'status', 'employee_record_id', 'profile_photo_path'])]
+#[Fillable(['name', 'first_name', 'middle_name', 'last_name', 'email', 'pending_email', 'password', 'role', 'status', 'employee_record_id', 'profile_photo_path'])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable
 {

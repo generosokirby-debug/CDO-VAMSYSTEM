@@ -6,11 +6,14 @@ use App\Models\CdoRecord;
 use App\Models\Gate;
 use App\Models\User;
 use App\Models\Vehicle;
+use App\Notifications\ConfirmEmailChange;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\URL;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 use RuntimeException;
@@ -52,6 +55,7 @@ class AdminPageController extends Controller
         return view('settings.index', [
             'users' => $users,
             'employees' => CdoRecord::where('status', 'Active')->orderBy('name')->get(['id', 'employee_id', 'name']),
+            'gates' => Gate::orderBy('name')->get(),
             'filters' => $filters,
             'roles' => DB::table('role_permissions')->select('role')->distinct()->orderBy('role')->get(),
             'permissions' => DB::table('role_permissions')->orderBy('role')->orderBy('module')->get()->groupBy('role'),
@@ -71,6 +75,30 @@ class AdminPageController extends Controller
     public function gateScanner(): View
     {
         return view('gate-scanner.index', ['gates' => Gate::where('is_active', true)->orderBy('name')->get()]);
+    }
+
+    public function storeGate(Request $request): RedirectResponse
+    {
+        $data = $request->validate([
+            'name' => ['required', 'string', 'max:80', Rule::unique('gates', 'name')],
+            'is_active' => ['required', 'boolean'],
+        ]);
+
+        Gate::create($data);
+
+        return back()->with('status', 'Gate created.');
+    }
+
+    public function updateGate(Request $request, Gate $gate): RedirectResponse
+    {
+        $data = $request->validate([
+            'name' => ['required', 'string', 'max:80', Rule::unique('gates', 'name')->ignore($gate)],
+            'is_active' => ['required', 'boolean'],
+        ]);
+
+        $gate->update($data);
+
+        return back()->with('status', 'Gate updated.');
     }
 
     public function profile(Request $request): View
@@ -168,16 +196,26 @@ class AdminPageController extends Controller
 
     public function updateProfile(Request $request): RedirectResponse
     {
+        $user = $request->user();
         $data = $request->validate([
             'first_name' => ['required', 'string', 'max:80'],
             'middle_name' => ['nullable', 'string', 'max:80'],
             'last_name' => ['required', 'string', 'max:80'],
-            'email' => ['required', 'email', 'max:255', Rule::unique('users', 'email')->ignore($request->user())],
+            'email' => [
+                'required',
+                'email',
+                'max:255',
+                Rule::unique('users', 'email')->ignore($user),
+                Rule::unique('users', 'pending_email')->ignore($user),
+            ],
             'profile_photo' => ['nullable', 'image', 'mimes:jpeg,png,webp', 'max:2048'],
         ]);
 
-        $user = $request->user();
         $oldPhotoPath = $user->profile_photo_path;
+        $requestedEmail = $data['email'];
+        $emailNeedsConfirmation = $requestedEmail !== $user->email && $requestedEmail !== $user->pending_email;
+        $data['pending_email'] = $requestedEmail === $user->email ? null : $requestedEmail;
+        unset($data['email']);
         $data['name'] = implode(' ', array_filter([
             $data['first_name'],
             $data['middle_name'] ?? null,
@@ -205,7 +243,66 @@ class AdminPageController extends Controller
             }
         }
 
+        if ($emailNeedsConfirmation) {
+            $this->sendEmailChangeConfirmation($user, $requestedEmail);
+
+            return back()->with('status', 'Profile updated. Check your new email address to confirm the change.');
+        }
+
         return back()->with('status', 'Profile updated.');
+    }
+
+    public function resendEmailChangeConfirmation(Request $request): RedirectResponse
+    {
+        $user = $request->user();
+        abort_if($user->pending_email === null, 404, 'There is no email change awaiting confirmation.');
+
+        $this->sendEmailChangeConfirmation($user, $user->pending_email);
+
+        return back()->with('status', 'A new email confirmation link has been sent.');
+    }
+
+    public function verifyEmailChange(Request $request, User $user, string $hash): RedirectResponse
+    {
+        $emailUpdated = DB::transaction(function () use ($user, $hash): bool {
+            $account = User::query()->lockForUpdate()->findOrFail($user->getKey());
+            $pendingEmail = $account->pending_email;
+
+            if ($pendingEmail === null || ! hash_equals(sha1($pendingEmail), $hash)) {
+                return false;
+            }
+
+            if (User::query()->where('email', $pendingEmail)->whereKeyNot($account->getKey())->exists()) {
+                return false;
+            }
+
+            $account->email = $pendingEmail;
+            $account->pending_email = null;
+            $account->email_verified_at = now();
+            $account->save();
+
+            return true;
+        });
+
+        if (! $emailUpdated) {
+            return redirect()->route('login')->withErrors([
+                'email' => 'This email confirmation link is no longer valid.',
+            ]);
+        }
+
+        return redirect()->route('login')->with('status', 'Email address updated and verified.');
+    }
+
+    private function sendEmailChangeConfirmation(User $user, string $email): void
+    {
+        $verificationUrl = URL::temporarySignedRoute(
+            'profile.email.verify',
+            now()->addHour(),
+            ['user' => $user->getKey(), 'hash' => sha1($email)],
+        );
+
+        Notification::route('mail', $email)
+            ->notify(new ConfirmEmailChange($verificationUrl));
     }
 
     public function updatePassword(Request $request): RedirectResponse

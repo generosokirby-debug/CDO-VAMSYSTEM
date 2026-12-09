@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\CdoRecord;
 use App\Models\Vehicle;
+use App\Services\VehiclePassService;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -57,11 +58,32 @@ class VehicleController extends Controller
         return redirect()->route('vehicles.show', $vehicle)->with('status', 'Vehicle registered. Its pass expires five years after registration.');
     }
 
-    public function show(Vehicle $vehicle): View
+    public function show(Vehicle $vehicle, VehiclePassService $passService): View
     {
         $vehicle->load('employee');
 
-        return view('vehicles.show', compact('vehicle'));
+        $qrCode = $vehicle->current_pass_id === null
+            ? null
+            : base64_encode($passService->svg($passService->payload($vehicle)));
+
+        return view('vehicles.show', compact('vehicle', 'qrCode'));
+    }
+
+    public function issuePass(Vehicle $vehicle, VehiclePassService $passService): RedirectResponse
+    {
+        $vehicle->load('employee');
+
+        abort_unless(
+            $vehicle->status === 'Active'
+                && $vehicle->expiration_date->greaterThanOrEqualTo(today())
+                && $vehicle->employee?->status === 'Active',
+            422,
+            'Only active, unexpired vehicles with an active employee can receive a QR pass.',
+        );
+
+        $passService->issue($vehicle);
+
+        return redirect()->route('vehicles.show', $vehicle)->with('status', 'A new signed QR pass was issued. Any previous pass has been invalidated.');
     }
 
     public function edit(Vehicle $vehicle): View

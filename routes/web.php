@@ -4,6 +4,7 @@ use App\Http\Controllers\AdminDashboardController;
 use App\Http\Controllers\AdminPageController;
 use App\Http\Controllers\CdoRecordController;
 use App\Http\Controllers\EmployeeController;
+use App\Http\Controllers\GateScannerController;
 use App\Http\Controllers\LogController;
 use App\Http\Controllers\VehicleController;
 use Illuminate\Http\Request;
@@ -45,6 +46,7 @@ Route::middleware(['auth', "can:module-access,'employees'"])->group(function ():
 
 Route::middleware(['auth', "can:module-access,'vehicles'"])->group(function (): void {
     Route::get('/vehicles/export', [VehicleController::class, 'export'])->name('vehicles.export');
+    Route::post('/vehicles/{vehicle}/pass', [VehicleController::class, 'issuePass'])->name('vehicles.pass.issue');
     Route::post('/vehicles/{vehicle}/status', [VehicleController::class, 'updateStatus'])->name('vehicles.status');
     Route::resource('vehicles', VehicleController::class)->except(['destroy']);
 });
@@ -61,13 +63,26 @@ Route::middleware(['auth', 'can:admin-panel', "can:module-access,'settings'"])->
     Route::patch('/settings/users/{user}', [AdminPageController::class, 'updateUser'])->name('settings.users.update');
     Route::post('/settings/users/{user}/overrides', [AdminPageController::class, 'updateUserOverrides'])->name('settings.users.overrides');
     Route::post('/settings/permissions', [AdminPageController::class, 'updateRolePermissions'])->name('settings.permissions.update');
+    Route::post('/settings/gates', [AdminPageController::class, 'storeGate'])->name('settings.gates.store');
+    Route::patch('/settings/gates/{gate}', [AdminPageController::class, 'updateGate'])->name('settings.gates.update');
 });
 
 Route::middleware('auth')->group(function (): void {
     Route::get('/profile', [AdminPageController::class, 'profile'])->name('profile.show');
     Route::patch('/profile', [AdminPageController::class, 'updateProfile'])->name('profile.update');
+    Route::post('/profile/email/resend', [AdminPageController::class, 'resendEmailChangeConfirmation'])
+        ->middleware('throttle:3,1')
+        ->name('profile.email.resend');
     Route::put('/profile/password', [AdminPageController::class, 'updatePassword'])->name('profile.password');
 });
+
+Route::get('/profile/email/verify/{user}/{hash}', [AdminPageController::class, 'verifyEmailChange'])
+    ->middleware(['signed', 'throttle:6,1'])
+    ->name('profile.email.verify');
+
+Route::post('/gate-scanner/scan', [GateScannerController::class, 'scan'])
+    ->middleware(['auth', "can:module-access,'gate-scanner'", 'throttle:30,1'])
+    ->name('gate-scanner.scan');
 
 Route::get('/gate-scanner', [AdminPageController::class, 'gateScanner'])
     ->middleware(['auth', "can:module-access,'gate-scanner'"])

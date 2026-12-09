@@ -19,17 +19,19 @@
                 @csrf
                 @method('PATCH')
                 <div class="flex items-center gap-4 rounded-xl border border-slate-200 bg-slate-50 p-4">
-                    @if ($user->profile_photo_path)
-                        <img src="{{ Storage::disk('public')->url($user->profile_photo_path) }}" alt="{{ $user->name }} profile photo" class="h-16 w-16 shrink-0 rounded-full object-cover ring-2 ring-white shadow-sm">
-                    @else
-                        <span class="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-blue-100 text-xl font-bold text-blue-700 ring-2 ring-white shadow-sm">
+                    <img
+                        id="profile-photo-preview"
+                        src="{{ $user->profile_photo_path ? Storage::disk('public')->url($user->profile_photo_path) : '' }}"
+                        alt="{{ $user->name }} profile photo"
+                        @class(['hidden' => ! $user->profile_photo_path, 'h-16 w-16 shrink-0 rounded-full object-cover ring-2 ring-white shadow-sm'])
+                    >
+                    <span id="profile-photo-fallback" @class(['hidden' => $user->profile_photo_path, 'flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-blue-100 text-xl font-bold text-blue-700 ring-2 ring-white shadow-sm'])>
                             {{ strtoupper(substr($user->name, 0, 1)) }}
-                        </span>
-                    @endif
+                    </span>
                     <div class="min-w-0 flex-1">
                         <label for="profile-photo" class="block text-sm font-semibold text-slate-800">Profile photo</label>
                         <p class="mt-1 text-xs text-slate-500">JPG, PNG, or WebP. Maximum file size: 2 MB.</p>
-                        <input id="profile-photo" name="profile_photo" type="file" accept="image/jpeg,image/png,image/webp" class="mt-2 block w-full text-xs text-slate-600 file:mr-3 file:rounded-lg file:border-0 file:bg-white file:px-3 file:py-2 file:text-xs file:font-semibold file:text-slate-700 file:shadow-sm hover:file:bg-slate-100">
+                        <input id="profile-photo" name="profile_photo" type="file" accept="image/jpeg,image/png,image/webp" data-profile-photo-input class="mt-2 block w-full text-xs text-slate-600 file:mr-3 file:rounded-lg file:border-0 file:bg-white file:px-3 file:py-2 file:text-xs file:font-semibold file:text-slate-700 file:shadow-sm hover:file:bg-slate-100">
                         @error('profile_photo')
                             <p class="mt-1 text-xs font-medium text-rose-600">{{ $message }}</p>
                         @enderror
@@ -54,7 +56,13 @@
                 </div>
                 <div>
                     <label for="profile-email" class="mb-1.5 block text-sm font-semibold text-slate-700">Email</label>
-                    <input id="profile-email" name="email" type="email" value="{{ old('email', $user->email) }}" required class="h-11 w-full rounded-lg border border-slate-300 px-3 text-sm">
+                    <input id="profile-email" name="email" type="email" value="{{ old('email', $user->pending_email ?? $user->email) }}" required class="h-11 w-full rounded-lg border border-slate-300 px-3 text-sm @error('email') border-rose-500 @enderror">
+                    @if ($user->pending_email)
+                        <p class="mt-1 text-xs text-amber-700">Confirmation is pending for {{ $user->pending_email }}. Your current email remains active until you confirm.</p>
+                    @else
+                        <p class="mt-1 text-xs text-slate-500">A confirmation link will be sent to a new email address before it replaces your current login email.</p>
+                    @endif
+                    @error('email')<p class="mt-1 text-sm text-rose-600" role="alert">{{ $message }}</p>@enderror
                 </div>
                 <button type="submit" class="inline-flex h-10 items-center justify-center gap-2 rounded-lg bg-[#172b3a] px-4 text-sm font-semibold text-white shadow-sm transition hover:bg-[#10212d] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#172b3a]">
                     <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
@@ -63,6 +71,12 @@
                     Save changes
                 </button>
             </form>
+            @if ($user->pending_email)
+                <form method="POST" action="{{ route('profile.email.resend') }}" class="mt-2">
+                    @csrf
+                    <button class="text-sm font-semibold text-blue-700 underline">Resend confirmation link</button>
+                </form>
+            @endif
         </section>
 
         <section class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
